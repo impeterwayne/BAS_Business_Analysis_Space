@@ -5043,13 +5043,16 @@ body.no-projects-mode .welcome-glow {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 500;
-  animation: fadeIn 0.15s ease-out;
+  opacity: 0;
+  transition: opacity 0.14s ease-out;
+}
+.modal-overlay.is-open {
+  opacity: 1;
 }
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -5062,11 +5065,12 @@ body.no-projects-mode .welcome-glow {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  animation: modalIn 0.2s ease-out;
+  transform: translate3d(0, 6px, 0);
+  transition: transform 0.16s ease-out;
+  backface-visibility: hidden;
 }
-@keyframes modalIn {
-  from { opacity: 0; transform: scale(0.95) translateY(8px); }
-  to   { opacity: 1; transform: scale(1) translateY(0); }
+.modal-overlay.is-open .modal {
+  transform: translate3d(0, 0, 0);
 }
 .modal-header {
   display: flex;
@@ -5089,6 +5093,15 @@ body.no-projects-mode .welcome-glow {
   gap: var(--section-gap-sm);
   padding: 14px var(--panel-padding-lg);
   border-top: 1px solid var(--border-subtle);
+}
+.confirm-dialog-overlay {
+  z-index: 700;
+}
+.confirm-dialog-message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
 }
 
 /* Form elements */

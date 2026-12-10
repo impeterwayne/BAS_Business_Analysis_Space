@@ -22,6 +22,7 @@ const { openMobilerunSetupModal } = require('./modals/mobilerunSetupModal');
 const { openUpdateModal } = require('./modals/updateModal');
 const { createModalHelpers } = require('./ui/modalHelpers');
 const { createModalPrimitives } = require('./ui/modalPrimitives');
+const { showConfirmDialog } = require('./ui/confirmDialog');
 const { DeviceManagerScreen } = require('./screens/deviceManagerScreen');
 
 // ── State ──────────────────────────────────────────────
@@ -4249,7 +4250,16 @@ async function setToolkitComponentEnabled(
       if (!silent) {
         showToast(`Registered mobilerun in ${res.configPath}. Restart the Antigravity agent to load it.`, 'success');
         // An entry from an earlier BAKit in the global config would start mobilerun in every workspace.
-        if (res.globalRegistered && window.confirm('mobilerun is also registered in Antigravity\'s global MCP config, so it starts in every workspace. Remove the global entry?')) {
+        if (
+          res.globalRegistered
+          && await showConfirmDialog({
+            title: 'Remove Global MCP Entry?',
+            message: 'mobilerun is also registered in Antigravity\'s global MCP config, so it starts in every workspace. Remove the global entry?',
+            confirmLabel: 'Remove Global Entry',
+            cancelLabel: 'Keep Both',
+            danger: true,
+          })
+        ) {
           const g = await window.api.unregisterGlobalMobilerunMcp();
           if (!g.success) throw new Error(g.error || 'Failed to remove the global mobilerun entry');
           showToast(`Removed the global mobilerun entry from ${g.configPath}.`, 'success');

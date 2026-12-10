@@ -1,3 +1,5 @@
+const { showConfirmDialog } = require('../ui/confirmDialog');
+
 const DEFAULT_MCP_SERVERS = {
   "figma-mcp-android": {
     "command": "npx",
@@ -438,7 +440,13 @@ async function openMcpConfigModal({
   select.addEventListener('change', async () => {
     const nextTool = select.value;
     if (textarea.value.trim() !== lastLoadedContent.trim()) {
-      const discard = confirm('You have unsaved changes. Do you want to discard them and switch tools?');
+      const discard = await showConfirmDialog({
+        title: 'Discard Unsaved Changes?',
+        message: 'You have unsaved changes. Do you want to discard them and switch tools?',
+        confirmLabel: 'Discard Changes',
+        cancelLabel: 'Stay Here',
+        danger: true,
+      });
       if (!discard) {
         select.value = currentTool;
         return;

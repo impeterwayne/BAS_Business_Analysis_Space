@@ -27,4 +27,8 @@ toolkits/ReaKit/**/__pycache__/
 /baskill
 # Python/Java/Node shipped with the app, fetched by scripts/fetch-runtimes.mjs
 /runtimes/
+# Rust / Tauri build artifacts
+/src-tauri/target/
+/src-tauri/gen/schemas/
+
 

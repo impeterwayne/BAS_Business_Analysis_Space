@@ -1,7 +1,8 @@
 name: Release
 
-# Builds BA Space for Windows, macOS and Linux and uploads the installers to a draft GitHub release
-# for the pushed tag (electron-builder publish config in package.json). Publish the draft by hand.
+# Builds BA Space (Tauri + Rust) for Windows (x64), macOS (arm64 & x64), and Linux (x64)
+# with bundled Python/Java/Node runtimes and uploads installers to a draft GitHub release
+# for the pushed tag. Publish the draft by hand.
 on:
   push:
     tags:
@@ -12,45 +13,174 @@ permissions:
   contents: write
 
 jobs:
+  create-release:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release tag and version
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v${VERSION}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure draft GitHub release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; reusing it."
+          else
+            gh release create "$TAG" \
+              --draft \
+              --target "${{ github.sha }}" \
+              --title "$VERSION" \
+              --generate-notes
+          fi
+
   build:
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            target: --win
-          - os: macos-latest
-            target: --mac
-          - os: ubuntu-latest
-            target: --linux
+          - name: Windows (x64)
+            os: windows-latest
+            runtime_target: win-x64
+            rust_target: ''
+            bundle_dir: src-tauri/target/release/bundle
+            tauri_args: '--bundles nsis -c src-tauri/tauri.runtimes.conf.json'
+          - name: macOS (arm64)
+            os: macos-latest
+            runtime_target: mac-arm64
+            rust_target: aarch64-apple-darwin
+            bundle_dir: src-tauri/target/aarch64-apple-darwin/release/bundle
+            tauri_args: '--target aarch64-apple-darwin --bundles dmg -c src-tauri/tauri.runtimes.conf.json'
+          - name: macOS (x64)
+            os: macos-latest
+            runtime_target: mac-x64
+            rust_target: x86_64-apple-darwin
+            bundle_dir: src-tauri/target/x86_64-apple-darwin/release/bundle
+            tauri_args: '--target x86_64-apple-darwin --bundles dmg -c src-tauri/tauri.runtimes.conf.json'
+          - name: Linux (x64)
+            os: ubuntu-24.04
+            runtime_target: linux-x64
+            rust_target: ''
+            bundle_dir: src-tauri/target/release/bundle
+            tauri_args: '--bundles appimage,deb,rpm -c src-tauri/tauri.runtimes.conf.json'
+    name: Build ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+          key: ${{ matrix.runtime_target }}
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Install Node dependencies
         run: npm ci
 
-      - name: Test
-        run: node --test src/domain/device/index.test.js src/domain/project/index.test.js src/domain/settings/index.test.js src/domain/syncthing/index.test.js src/domain/update/index.test.js
+      - name: Run tests
+        run: npm test
 
-      - name: Build
-        run: npm run build
-
-
-      # Python and Java bundled into resources/runtimes (every arch this OS builds).
       - name: Fetch bundled runtimes
-        run: node scripts/fetch-runtimes.mjs
+        run: node scripts/fetch-runtimes.mjs ${{ matrix.runtime_target }}
 
-      - name: Fix permissions for codesign
-        if: runner.os == 'macOS'
-        run: chmod -R u+w runtimes
+      - name: Build Tauri release
+        env:
+          NO_STRIP: ${{ runner.os == 'Linux' && 'true' || '' }}
+          APPIMAGE_EXTRACT_AND_RUN: ${{ runner.os == 'Linux' && '1' || '' }}
+        run: npx tauri build ${{ matrix.tauri_args }}
 
-      - name: Package and upload
-        run: npx electron-builder ${{ matrix.target }} --publish always
+      - name: Stage and upload release assets
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.create-release.outputs.tag }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+          RUNTIME_TARGET: ${{ matrix.runtime_target }}
+          BUNDLE_DIR: ${{ matrix.bundle_dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          shopt -s nullglob
+
+          case "$RUNTIME_TARGET" in
+            win-x64)
+              for f in "$BUNDLE_DIR"/nsis/*.exe; do
+                cp "$f" "release-assets/BA-Space-${VERSION}-win-x64-setup.exe"
+              done
+              ;;
+            mac-arm64|mac-x64)
+              for f in "$BUNDLE_DIR"/dmg/*.dmg; do
+                cp "$f" "release-assets/BA-Space-${VERSION}-${RUNTIME_TARGET}.dmg"
+              done
+              ;;
+            linux-x64)
+              for f in "$BUNDLE_DIR"/appimage/*.AppImage; do
+                cp "$f" "release-assets/BA-Space-${VERSION}-linux-x86_64.AppImage"
+              done
+              for f in "$BUNDLE_DIR"/deb/*.deb; do
+                cp "$f" "release-assets/BA-Space-${VERSION}-linux-amd64.deb"
+              done
+              for f in "$BUNDLE_DIR"/rpm/*.rpm; do
+                cp "$f" "release-assets/BA-Space-${VERSION}-linux-x86_64.rpm"
+              done
+              ;;
+          esac
+
+          ls -lh release-assets/
+          files=(release-assets/*)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No release assets found in $BUNDLE_DIR" >&2
+            exit 1
+          fi
+
+          for attempt in 1 2 3; do
+            if gh release upload "$TAG" "${files[@]}" --clobber; then
+              exit 0
+            fi
+            echo "Upload attempt ${attempt} failed; retrying in 5s..." >&2
+            sleep 5
+          done
+          exit 1

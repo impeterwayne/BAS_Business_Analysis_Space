@@ -33,7 +33,7 @@
   - **macOS**: macOS 12 Monterey or later (Apple Silicon `arm64` & Intel `x64`)
   - **Linux**: Ubuntu 20.04+, Debian 11+, Fedora, or equivalent modern distribution (x64)
 - **Bundled runtimes**: installers ship Python 3.12, a Java 21 JRE and Node.js 26 LTS (with npm/npx), so the harness scripts, ReaKit/jadx and the npx-launched MCP servers (mobilerun, Figma) need nothing installed.
-- **Node.js** (development only): v20+ (Node.js 22 recommended) and npm, to build and run from source
+- **Node.js & Rust** (development only): Node.js v20+ (v22 recommended) and Rust stable toolchain (`rustup` / `cargo`), to build and run the Tauri desktop app from source
 - **ADB & Scrcpy**: Required for device mirroring and UI capture features (`scrcpy` and `adb` available on system PATH or standard SDK / Homebrew install paths)
 - **Optional Tools**: Android Studio, Antigravity CLI / IDE, VS Code, Figma Desktop, Obsidian, Claude Desktop (all detected automatically across Windows, macOS, and Linux)
 
@@ -47,68 +47,70 @@ cd BAS_Business_Analysis_Space
 # Install dependencies
 npm install
 
-# Run unit tests
+# Run unit tests (domain JS + Rust)
 npm test
 
-# Start development application
+# Start development application (Tauri)
 npm start
 ```
 
 ### Build & Package for Production
 
-All packaging commands automatically compile TypeScript (`npm run build`) before invoking Electron Builder.
+BA Space uses **Tauri v2 + Rust** (`src-tauri/`). All Tauri build commands automatically bundle the frontend (`npm run build:web`) before compiling and packaging the native app.
 
-#### 1. Compile TypeScript Only
+#### 1. Build Frontend Bundle Only
 ```bash
 npm run build
 ```
 
-#### 2. Fast Unpacked Package (Current Platform)
+#### 2. Build Native Release (Host OS, Without Bundled Runtimes)
 ```bash
-npm run pack
-# Generates unpacked binaries in release/<platform>-unpacked/
+npm run tauri:build
 ```
 
-#### 3. Package for Current Host OS
+#### 3. Build Release With Bundled Runtimes (Python, Java, Node.js)
 ```bash
-npm run make
+npm run tauri:build:bundled
 ```
+Downloads pinned runtimes for the host platform into `runtimes/` and builds native installers into `src-tauri/target/release/bundle/`.
 
-#### 4. Platform-Specific Builds
+#### 4. Platform-Specific Notes
 
 ##### Windows (x64)
 ```bash
-npm run make:win
+node scripts/fetch-runtimes.mjs win-x64
+npx tauri build --bundles nsis -c src-tauri/tauri.runtimes.conf.json
 ```
-Outputs in `release/`:
-- `BA-Space-<version>-Setup.exe` (NSIS Installer with desktop shortcut & custom directory support)
-- `BA-Space-<version>-Portable.exe` (Standalone portable executable)
+Outputs NSIS installer (`*-setup.exe`) in `src-tauri/target/release/bundle/nsis/`.
 
 ##### macOS (Apple Silicon arm64 & Intel x64)
 ```bash
-npm run make:mac
-```
-Outputs in `release/`:
-- `BA-Space-<version>-mac-arm64.dmg` & `BA-Space-<version>-mac-arm64.zip` (Apple Silicon)
-- `BA-Space-<version>-mac-x64.dmg` & `BA-Space-<version>-mac-x64.zip` (Intel)
+# Apple Silicon
+node scripts/fetch-runtimes.mjs mac-arm64
+npx tauri build --target aarch64-apple-darwin --bundles dmg -c src-tauri/tauri.runtimes.conf.json
 
-> **macOS Note**: Builds use ad-hoc code signing (`identity: -`). On first launch, right-click the application in Finder and select **Open**, or run:
+# Intel (x64)
+node scripts/fetch-runtimes.mjs mac-x64
+npx tauri build --target x86_64-apple-darwin --bundles dmg -c src-tauri/tauri.runtimes.conf.json
+```
+Outputs `.dmg` installers in `src-tauri/target/<target>/release/bundle/dmg/`.
+
+> **macOS Note**: Release builds are unsigned/ad-hoc signed. On first launch, right-click the application in Finder and select **Open**, or run:
 > ```bash
 > xattr -cr "/Applications/BA Space.app"
 > ```
 
 ##### Linux (x64)
 ```bash
-npm run make:linux
+node scripts/fetch-runtimes.mjs linux-x64
+NO_STRIP=true npx tauri build --bundles appimage,deb,rpm -c src-tauri/tauri.runtimes.conf.json
 ```
-Outputs in `release/`:
-- `BA-Space-<version>-linux-x86_64.AppImage` (Universal Linux package)
-- `BA-Space-<version>-linux-x64.tar.gz` (Standalone archive)
+Outputs `.AppImage`, `.deb`, and `.rpm` packages in `src-tauri/target/release/bundle/`.
 
 > **Linux Note**: Grant executable permissions to the AppImage before launching:
 > ```bash
-> chmod +x release/BA-Space-*-linux-x86_64.AppImage
+> chmod +x BA-Space-*-linux-x86_64.AppImage
 > ```
 
-All distribution artifacts are generated into the `release/` directory.
+Cross-platform releases for Windows, macOS (arm64 & x64), and Linux are built automatically by `.github/workflows/release.yml` when pushing a `v*` tag.
 

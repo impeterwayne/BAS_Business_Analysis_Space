@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Downloads the Python, Java and Node.js runtimes BA Space ships with, so ReaKit (Python), jadx (Java), the
 // BAKit scripts and the npx-launched MCP servers (Node.js) run on a machine with none of them installed.
-// electron-builder copies runtimes/<os>-<arch> into resources/runtimes (extraResources in package.json);
-// src/main/runtimes.ts finds them there.
+// Tauri bundles runtimes/<os>-<arch> into resources/runtimes (tauri.runtimes.conf.json);
+// src-tauri/src/runtimes.rs finds them there.
 //
 //   node scripts/fetch-runtimes.mjs              every target this OS builds (macOS: arm64 and x64)
 //   node scripts/fetch-runtimes.mjs win-x64 ...  only these targets
@@ -25,7 +25,7 @@ const TEMURIN = 'https://github.com/adoptium/temurin21-binaries/releases/downloa
 const NODE_VERSION = 'v26.13.1';
 const NODE = `https://nodejs.org/dist/${NODE_VERSION}`;
 
-// Keys follow electron-builder's ${os}-${arch}.
+// Keys follow <os>-<arch> matching src-tauri/src/runtimes.rs.
 const TARGETS = {
   'win-x64': {
     python: { url: `${PBS}/cpython-3.12.15%2B20261003-x86_64-pc-windows-msvc-install_only_stripped.tar.gz`, sha256: '6fba7f2ae506facf41d457ea8293c7497910a675c69a4e954875169410a50402' },
@@ -67,8 +67,8 @@ async function download(url, file, sha256) {
   if (actual !== sha256) throw new Error(`${path.basename(file)}: SHA-256 ${actual}, expected ${sha256}`);
 }
 
-// chmod -R u+w without following symlinks. Temurin ships legal/ files read-only (0444), which electron-builder
-// then fails to copy over or remove.
+// chmod -R u+w without following symlinks. Temurin ships legal/ files read-only (0444), which bundlers
+// can fail to copy over or remove.
 async function makeUserWritable(target) {
   const stat = await fs.lstat(target);
   if (stat.isSymbolicLink()) return;
@@ -120,7 +120,7 @@ async function fetchTarget(key) {
   for (const name of ['include', 'share', 'CHANGELOG.md', 'README.md']) {
     await fs.rm(path.join(nodeDir, name), { recursive: true, force: true });
   }
-  // src/main/runtimes.ts compares this to refresh its stable copy of Node in the user data folder.
+  // src-tauri/src/runtimes.rs compares this to refresh its stable copy of Node in the user data folder.
   await fs.writeFile(path.join(nodeDir, '.version'), `${NODE_VERSION}\n`);
   // python-build-standalone names it python3 on macOS/Linux; the BAKit skills call `python`.
   if (!key.startsWith('win-')) {

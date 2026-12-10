@@ -1,3 +1,5 @@
+import { showConfirmDialog } from '../ui/confirmDialog';
+
 export interface DeviceManagerContext {
   dom: any;
   showToast: (message: string, type?: 'info' | 'success' | 'error') => void;
@@ -936,7 +938,14 @@ export class DeviceManagerScreen {
   }
 
   private async rebootDevice(serial: string): Promise<void> {
-    if (!confirm(`Are you sure you want to reboot device ${serial}?`)) {
+    const confirmed = await showConfirmDialog({
+      title: 'Reboot Device',
+      message: `Are you sure you want to reboot device ${serial}?`,
+      confirmLabel: 'Reboot',
+      cancelLabel: 'Cancel',
+      danger: true,
+    });
+    if (!confirmed) {
       return;
     }
 

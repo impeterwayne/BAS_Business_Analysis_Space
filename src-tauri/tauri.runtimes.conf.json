@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "resources": {
+      "../toolkits": "toolkits",
+      "../resources/obsidian-config": "obsidian-config",
+      "../runtimes": "runtimes"
+    }
+  }
+}
