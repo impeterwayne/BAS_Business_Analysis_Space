@@ -11,9 +11,9 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri:build:bundled": "npm run fetch-runtimes && tauri build -c src-tauri/tauri.runtimes.conf.json",
-    "tauri:check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "tauri:check": "npm run build:web && cargo check --manifest-path src-tauri/Cargo.toml",
     "test:ui": "node --test \"src/domain/**/*.test.js\"",
-    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:rust": "npm run build:web && cargo test --manifest-path src-tauri/Cargo.toml",
     "test": "npm run test:ui && npm run test:rust",
     "fetch-runtimes": "node scripts/fetch-runtimes.mjs",
     "sync-obsidian-config": "node scripts/sync-obsidian-config.mjs"
