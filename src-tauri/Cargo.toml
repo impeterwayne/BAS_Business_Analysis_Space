@@ -1,6 +1,6 @@
 [package]
 name = "ba-space"
-version = "2.0.0"
+version = "2.0.1"
 description = "Business Analyst workspace manager with screen inspection, competitor analysis, and AI agent harnesses"
 authors = ["impeterwayne"]
 license = "MIT"

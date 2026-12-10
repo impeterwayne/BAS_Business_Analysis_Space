@@ -409,9 +409,43 @@ fn libc_setsid() -> i32 {
     unsafe { setsid() }
 }
 
+/// Strip Windows verbatim path prefixes (`\\?\C:\...` and `\\?\UNC\...`) so paths
+/// returned by `fs::canonicalize()` or Tauri's `resource_dir()` work reliably with
+/// Win32 tools, `PATH`/`JAVA_HOME`, Node/Python/Java, and frontend path joining.
+pub fn simplify_windows_path(path: PathBuf) -> PathBuf {
+    let s = path.to_string_lossy();
+    if let Some(unc) = s.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{unc}"));
+    }
+    if let Some(rest) = s.strip_prefix(r"\\?\") {
+        let bytes = rest.as_bytes();
+        if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+            return PathBuf::from(rest);
+        }
+    }
+    path
+}
+
+pub fn canonicalize_clean(path: &Path) -> PathBuf {
+    fs::canonicalize(path)
+        .map(simplify_windows_path)
+        .unwrap_or_else(|_| simplify_windows_path(path.to_path_buf()))
+}
+
+pub fn normalize_fs_path(raw: &str) -> PathBuf {
+    let simplified = simplify_windows_path(PathBuf::from(raw));
+    if IS_WIN {
+        let s = simplified.to_string_lossy();
+        if s.starts_with(r"\\?\") && s.contains('/') {
+            return PathBuf::from(s.replace('/', "\\"));
+        }
+    }
+    simplified
+}
+
 pub fn same_fs_path(a: &Path, b: &Path) -> bool {
     let norm = |p: &Path| -> String {
-        let abs = fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        let abs = canonicalize_clean(p);
         let s = abs.to_string_lossy().into_owned();
         if IS_WIN { s.to_lowercase() } else { s }
     };
@@ -566,4 +600,33 @@ pub fn is_any_os_absolute(file: &str) -> bool {
         return true;
     }
     file.starts_with("\\\\")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn simplifies_windows_verbatim_paths() {
+        assert_eq!(
+            simplify_windows_path(PathBuf::from(r"\\?\C:\Users\Peter\AppData\Local\BA Space")),
+            PathBuf::from(r"C:\Users\Peter\AppData\Local\BA Space")
+        );
+        assert_eq!(
+            simplify_windows_path(PathBuf::from(r"\\?\UNC\server\share\BA Space")),
+            PathBuf::from(r"\\server\share\BA Space")
+        );
+        assert_eq!(
+            simplify_windows_path(PathBuf::from(r"\\?\Volume{1234}\foo")),
+            PathBuf::from(r"\\?\Volume{1234}\foo")
+        );
+        assert_eq!(
+            simplify_windows_path(PathBuf::from("/usr/lib/BA Space")),
+            PathBuf::from("/usr/lib/BA Space")
+        );
+        assert_eq!(
+            normalize_fs_path(r"\\?\C:\Users\Peter\BA Space\toolkits\BAKit/agents"),
+            PathBuf::from(r"C:\Users\Peter\BA Space\toolkits\BAKit/agents")
+        );
+    }
 }

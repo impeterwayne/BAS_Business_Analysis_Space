@@ -15,9 +15,10 @@ use crate::domain::project::{
 use crate::domain::settings::AppSettings;
 use crate::domain::update::percent_encode_component;
 use crate::platform::{
-    build_launch, copy_path_recursive, find_all_on_path, find_on_path, first_existing, home_dir,
-    local_data_dir, open_external_url, open_path_in_os, reveal_in_file_manager, roaming_config_dir,
-    same_fs_path, spawn_detached, unix_bin_dirs, IS_MAC, IS_WIN,
+    build_launch, canonicalize_clean, copy_path_recursive, find_all_on_path, find_on_path,
+    first_existing, home_dir, local_data_dir, open_external_url, open_path_in_os,
+    reveal_in_file_manager, roaming_config_dir, same_fs_path, spawn_detached, unix_bin_dirs,
+    IS_MAC, IS_WIN,
 };
 use crate::runtimes::AppPaths;
 use crate::services::symlinks::{create_dir_link_or_junction, remove_link_or_junction};
@@ -98,7 +99,7 @@ pub fn find_antigravity_ide() -> Option<String> {
 }
 
 fn is_antigravity_cli_path(candidate: &Path) -> bool {
-    let real = fs::canonicalize(candidate).unwrap_or_else(|_| candidate.to_path_buf());
+    let real = canonicalize_clean(candidate);
     let cand_s = candidate.to_string_lossy();
     let real_s = real.to_string_lossy();
     if RE_CLI_PATH.is_match(&cand_s) || RE_CLI_PATH.is_match(&real_s) {
@@ -398,7 +399,7 @@ fn ensure_obsidian_vault_registered(folder_path: &Path, stale_paths: &[PathBuf])
 
 fn ensure_obsidian_vault_link(paths: &AppPaths, docs_dir: &Path, vault_name: &str, repo_root: &Path) -> PathBuf {
     let mut hasher = Md5::new();
-    let abs_root = fs::canonicalize(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+    let abs_root = canonicalize_clean(repo_root);
     hasher.update(abs_root.to_string_lossy().to_lowercase().as_bytes());
     let key = hex::encode(hasher.finalize())[..8].to_string();
 
@@ -624,7 +625,7 @@ pub fn open_in_obsidian(paths: &AppPaths, settings: &AppSettings, dir_path_or_va
     let target_vault = if let Some(cand) = dir_path_or_vault.map(str::trim).filter(|s| !s.is_empty()) {
         let p = Path::new(cand);
         if p.exists() && p.is_dir() {
-            let abs = fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+            let abs = canonicalize_clean(p);
             let is_already_docs = abs
                 .file_name()
                 .and_then(|s| s.to_str())

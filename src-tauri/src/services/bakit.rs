@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use crate::platform::{home_dir, is_any_os_absolute, safe_remove_path};
+use crate::platform::{home_dir, is_any_os_absolute, normalize_fs_path, safe_remove_path};
 use crate::runtimes::AppPaths;
 
 pub const MOBILERUN_SERVER_NAME: &str = "mobilerun";
@@ -347,8 +347,8 @@ pub fn unregister_figma_mcp(project_path: &str) -> Value {
 }
 
 pub fn get_agents_md_block_status(project_path: &str, source_path: &str) -> Value {
-    let agents_md_path = Path::new(project_path).join("AGENTS.md");
-    let src = Path::new(source_path);
+    let agents_md_path = normalize_fs_path(project_path).join("AGENTS.md");
+    let src = normalize_fs_path(source_path);
     let source_exists = src.exists();
     if !agents_md_path.exists() {
         return json!({
@@ -368,7 +368,7 @@ pub fn get_agents_md_block_status(project_path: &str, source_path: &str) -> Valu
         });
     };
     let current = source_exists
-        && fs::read_to_string(src)
+        && fs::read_to_string(&src)
             .map(|s| m.as_str().contains(s.trim()))
             .unwrap_or(false);
     json!({
@@ -380,8 +380,8 @@ pub fn get_agents_md_block_status(project_path: &str, source_path: &str) -> Valu
 }
 
 pub fn apply_agents_md_block(project_path: &str, source_path: &str) -> Value {
-    let agents_md_path = Path::new(project_path).join("AGENTS.md");
-    let src = Path::new(source_path);
+    let agents_md_path = normalize_fs_path(project_path).join("AGENTS.md");
+    let src = normalize_fs_path(source_path);
     if !src.exists() {
         return json!({
             "success": false,
@@ -389,7 +389,7 @@ pub fn apply_agents_md_block(project_path: &str, source_path: &str) -> Value {
             "agentsMdPath": agents_md_path.to_string_lossy(),
         });
     }
-    let src_content = match fs::read_to_string(src) {
+    let src_content = match fs::read_to_string(&src) {
         Ok(c) => c,
         Err(err) => {
             return json!({
@@ -430,7 +430,7 @@ pub fn apply_agents_md_block(project_path: &str, source_path: &str) -> Value {
 }
 
 pub fn remove_agents_md_block(project_path: &str) -> Value {
-    let agents_md_path = Path::new(project_path).join("AGENTS.md");
+    let agents_md_path = normalize_fs_path(project_path).join("AGENTS.md");
     if !agents_md_path.exists() {
         return json!({
             "success": true,

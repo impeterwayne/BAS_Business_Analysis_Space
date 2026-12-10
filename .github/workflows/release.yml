@@ -133,6 +133,34 @@ jobs:
           LD_LIBRARY_PATH: ${{ runner.os == 'Linux' && format('{0}/runtimes/linux-x64/java/lib/server:{0}/runtimes/linux-x64/java/lib', github.workspace) || '' }}
         run: npx tauri build ${{ matrix.tauri_args }}
 
+      - name: Verify bundled BAKit resources
+        shell: bash
+        env:
+          RUNTIME_TARGET: ${{ matrix.runtime_target }}
+          BUNDLE_DIR: ${{ matrix.bundle_dir }}
+        run: |
+          set -euo pipefail
+          case "$RUNTIME_TARGET" in
+            win-x64)
+              nsi=$(find src-tauri/target/release -name "installer.nsi" | head -n 1)
+              test -n "$nsi" && test -f "$nsi"
+              grep -q "BAKit" "$nsi"
+              grep -q "AGENTS.block.md" "$nsi"
+              echo "Verified BAKit entries in $nsi"
+              grep -m 5 "BAKit" "$nsi"
+              ;;
+            mac-arm64|mac-x64)
+              test -d "$BUNDLE_DIR/macos/BA Space.app/Contents/Resources/toolkits/BAKit/agents"
+              test -f "$BUNDLE_DIR/macos/BA Space.app/Contents/Resources/toolkits/BAKit/agents-md/AGENTS.block.md"
+              echo "Verified BAKit inside macOS app bundle"
+              ;;
+            linux-x64)
+              test -d "$BUNDLE_DIR/appimage/BA Space.AppDir/usr/lib/BA Space/toolkits/BAKit/agents"
+              test -f "$BUNDLE_DIR/appimage/BA Space.AppDir/usr/lib/BA Space/toolkits/BAKit/agents-md/AGENTS.block.md"
+              echo "Verified BAKit inside Linux AppDir"
+              ;;
+          esac
+
       - name: Stage and upload release assets
         shell: bash
         env:

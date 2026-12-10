@@ -11,7 +11,7 @@ use std::sync::Arc;
 use tauri::{Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 
 use crate::domain::update::current_node_platform;
-use crate::platform::{fix_unix_path, open_external_url};
+use crate::platform::{fix_unix_path, open_external_url, simplify_windows_path};
 use crate::runtimes::AppPaths;
 use crate::services::device::DeviceService;
 use crate::services::device_stream::DeviceStreamService;
@@ -82,14 +82,16 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            let resource_dir = app
-                .path()
-                .resource_dir()
-                .unwrap_or_else(|_| std::env::current_dir().unwrap_or_default());
-            let user_data_dir = app
-                .path()
-                .app_data_dir()
-                .unwrap_or_else(|_| crate::platform::roaming_config_dir().join("ba-space"));
+            let resource_dir = simplify_windows_path(
+                app.path()
+                    .resource_dir()
+                    .unwrap_or_else(|_| std::env::current_dir().unwrap_or_default()),
+            );
+            let user_data_dir = simplify_windows_path(
+                app.path()
+                    .app_data_dir()
+                    .unwrap_or_else(|_| crate::platform::roaming_config_dir().join("ba-space")),
+            );
             let dev_repo_dir = if cfg!(debug_assertions) {
                 detect_dev_repo_dir()
             } else {

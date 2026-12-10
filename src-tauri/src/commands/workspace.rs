@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use tauri::{AppHandle, State, Window};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
 
-use crate::platform::{home_dir, IS_MAC, IS_WIN};
+use crate::platform::{home_dir, normalize_fs_path, IS_MAC, IS_WIN};
 use crate::services::{launchers, symlinks, toolkit};
 use crate::state::AppState;
 
@@ -115,7 +115,7 @@ pub fn remove_project(state: State<'_, AppState>, path: String) -> bool {
 
 #[tauri::command]
 pub fn dir_create(dir_path: String) -> Value {
-    match fs::create_dir_all(&dir_path) {
+    match fs::create_dir_all(normalize_fs_path(&dir_path)) {
         Ok(()) => json!({ "success": true }),
         Err(e) => json!({ "success": false, "error": e.to_string() }),
     }
@@ -123,7 +123,7 @@ pub fn dir_create(dir_path: String) -> Value {
 
 #[tauri::command]
 pub fn path_exists(path: String) -> bool {
-    Path::new(&path).exists()
+    normalize_fs_path(&path).exists()
 }
 
 #[tauri::command]
@@ -157,8 +157,8 @@ pub fn get_file_info(file_path: String) -> Value {
     if file_path.is_empty() {
         return Value::Null;
     }
-    let p = Path::new(&file_path);
-    let Ok(meta) = fs::metadata(p) else {
+    let p = normalize_fs_path(&file_path);
+    let Ok(meta) = fs::metadata(&p) else {
         return Value::Null;
     };
     json!({

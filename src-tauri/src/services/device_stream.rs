@@ -15,7 +15,9 @@ use tokio::process::Command;
 use tokio::sync::{broadcast, Mutex};
 use tokio_util::sync::CancellationToken;
 
-use crate::platform::{configure_hidden_tokio, local_data_dir, IS_WIN};
+use crate::platform::{
+    canonicalize_clean, configure_hidden_tokio, local_data_dir, simplify_windows_path, IS_WIN,
+};
 use crate::services::device::DeviceService;
 
 const CONTROL_MSG_TYPE_INJECT_KEYCODE: u8 = 0;
@@ -189,11 +191,12 @@ impl DeviceStreamService {
                     }
                     let real_dir = fs::canonicalize(exe_p)
                         .ok()
+                        .map(simplify_windows_path)
                         .and_then(|r| r.parent().map(Path::to_path_buf));
                     for base in std::iter::once(dir.to_path_buf()).chain(real_dir) {
                         let p = base.join("..").join("share").join("scrcpy").join("scrcpy-server");
                         if p.exists() {
-                            return Some(fs::canonicalize(&p).unwrap_or(p));
+                            return Some(canonicalize_clean(&p));
                         }
                     }
                 }

@@ -4055,12 +4055,20 @@ let lastAgentToolkitProjectPath: string | null = null;
 let lastAgentToolkitStatuses: AgentToolkitComponentStatus[] | null = null;
 let activeToolkitMutations = 0;
 
+function joinFsPath(base: string, rel: string): string {
+  const sep = base.includes('\\') ? '\\' : '/';
+  const cleanBase = base.replace(/[\\/]+$/, '');
+  const cleanRel = rel.replace(/^[\\/]+/, '').replace(/[\\/]+/g, sep);
+  return `${cleanBase}${sep}${cleanRel}`;
+}
+
 async function resolveBakitSourcePath(projectPath: string): Promise<string> {
   const pPath = projectPath.replace(/[\\/]+$/, '');
   const defaultSources = await window.api.getDefaultToolkitSources();
   let bakitPath = defaultSources.bakitPath;
-  if (!(await window.api.pathExists(bakitPath)) && (await window.api.pathExists(pPath + '/toolkits/BAKit'))) {
-    bakitPath = pPath + '/toolkits/BAKit';
+  const fallback = joinFsPath(pPath, 'toolkits/BAKit');
+  if (!(await window.api.pathExists(bakitPath)) && (await window.api.pathExists(fallback))) {
+    bakitPath = fallback;
   }
   return bakitPath;
 }
@@ -4203,7 +4211,7 @@ async function setToolkitComponentEnabled(
     if (isChecked) {
       const res = await window.api.applyAgentsMdBlock({
         projectPath,
-        sourcePath: srcBase + '/' + comp.sourceFile,
+        sourcePath: joinFsPath(srcBase, comp.sourceFile),
       });
       if (!res.success) throw new Error(res.error || 'Failed to update AGENTS.md');
       if (!silent) {
@@ -4281,11 +4289,11 @@ async function setToolkitComponentEnabled(
     if (comp.isMulti) {
       for (const f of comp.folders) {
         const rel = f.source || f.name;
-        await safeDeploy(f.name, srcBase + '/' + rel, !!f.preserveExisting);
+        await safeDeploy(f.name, joinFsPath(srcBase, rel), !!f.preserveExisting);
       }
     } else {
       const rel = comp.sourceFolder || comp.folderName;
-      await safeDeploy(comp.folderName, srcBase + '/' + rel);
+      await safeDeploy(comp.folderName, joinFsPath(srcBase, rel));
     }
 
     if (!silent) showToast(`Successfully activated ${comp.name}!`, 'success');
@@ -4296,11 +4304,11 @@ async function setToolkitComponentEnabled(
       for (const f of comp.folders) {
         if (f.keepOnRemove) continue;
         const rel = f.source || f.name;
-        await safeRemove(f.name, srcBase + '/' + rel);
+        await safeRemove(f.name, joinFsPath(srcBase, rel));
       }
     } else {
       const rel = comp.sourceFolder || comp.folderName;
-      await safeRemove(comp.folderName, srcBase + '/' + rel);
+      await safeRemove(comp.folderName, joinFsPath(srcBase, rel));
     }
 
     if (!silent) showToast(`Successfully deactivated ${comp.name}.`, 'success');
@@ -4346,7 +4354,7 @@ async function refreshAgentToolkitStatus({ force = false } = {}) {
         try {
           const st = await window.api.getAgentsMdBlockStatus({
             projectPath,
-            sourcePath: srcBaseFor(comp) + '/' + comp.sourceFile
+            sourcePath: joinFsPath(srcBaseFor(comp), comp.sourceFile)
           });
           return { id: comp.id, name: comp.name, sourceExists: st.sourceExists, exists: st.installed };
         } catch (e) {
@@ -4383,12 +4391,12 @@ async function refreshAgentToolkitStatus({ force = false } = {}) {
         if (comp.isMulti) {
           const folderChecks = await Promise.all(comp.folders.map(async (f: any) => {
             const rel = f.source || f.name;
-            return await window.api.pathExists(srcBase + '/' + rel);
+            return await window.api.pathExists(joinFsPath(srcBase, rel));
           }));
           sourceExists = folderChecks.every(v => v);
         } else {
           const rel = comp.sourceFolder || comp.folderName;
-          sourceExists = await window.api.pathExists(srcBase + '/' + rel);
+          sourceExists = await window.api.pathExists(joinFsPath(srcBase, rel));
         }
       } catch (err) {
         sourceExists = false;
@@ -4402,7 +4410,7 @@ async function refreshAgentToolkitStatus({ force = false } = {}) {
             const status = await window.api.checkToolkitStatus({
               projectPath,
               name: f.name,
-              sourcePath: srcBase + '/' + rel
+              sourcePath: joinFsPath(srcBase, rel)
             });
             return status.exists;
           } catch (e) {
@@ -4416,7 +4424,7 @@ async function refreshAgentToolkitStatus({ force = false } = {}) {
           const status = await window.api.checkToolkitStatus({
             projectPath,
             name: comp.folderName,
-            sourcePath: srcBase + '/' + rel
+            sourcePath: joinFsPath(srcBase, rel)
           });
           exists = status.exists;
         } catch (e) {

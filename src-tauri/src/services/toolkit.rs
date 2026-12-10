@@ -1,8 +1,7 @@
 use serde_json::{json, Value};
 use std::fs;
-use std::path::Path;
 
-use crate::platform::{copy_path_recursive, safe_remove_path};
+use crate::platform::{copy_path_recursive, normalize_fs_path, safe_remove_path};
 use crate::runtimes::AppPaths;
 
 pub fn get_default_toolkit_sources(paths: &AppPaths) -> Value {
@@ -12,15 +11,15 @@ pub fn get_default_toolkit_sources(paths: &AppPaths) -> Value {
 }
 
 pub fn check_toolkit_status(project_path: &str, name: &str, source_path: Option<&str>) -> Value {
-    let target_path = Path::new(project_path).join(name);
+    let target_path = normalize_fs_path(project_path).join(name);
     if let Some(src) = source_path.filter(|s| !s.is_empty()) {
-        let src_p = Path::new(src);
+        let src_p = normalize_fs_path(src);
         if src_p.exists() {
             if src_p.is_dir() {
                 if !target_path.exists() {
                     return json!({ "exists": false });
                 }
-                let Ok(entries) = fs::read_dir(src_p) else {
+                let Ok(entries) = fs::read_dir(&src_p) else {
                     return json!({ "exists": false });
                 };
                 let items: Vec<_> = entries.flatten().collect();
@@ -46,8 +45,8 @@ pub fn deploy_toolkit(
     source_path: &str,
     preserve_existing: bool,
 ) -> Value {
-    let src_p = Path::new(source_path);
-    let dest_p = Path::new(project_path).join(name);
+    let src_p = normalize_fs_path(source_path);
+    let dest_p = normalize_fs_path(project_path).join(name);
 
     if !src_p.exists() {
         return json!({
@@ -59,7 +58,7 @@ pub fn deploy_toolkit(
     let result: Result<(), String> = (|| {
         if src_p.is_dir() {
             fs::create_dir_all(&dest_p).map_err(|e| e.to_string())?;
-            for entry in fs::read_dir(src_p).map_err(|e| e.to_string())? {
+            for entry in fs::read_dir(&src_p).map_err(|e| e.to_string())? {
                 let entry = entry.map_err(|e| e.to_string())?;
                 let item_src = entry.path();
                 let item_dest = dest_p.join(entry.file_name());
@@ -78,7 +77,7 @@ pub fn deploy_toolkit(
             if dest_p.exists() {
                 safe_remove_path(&dest_p)?;
             }
-            fs::copy(src_p, &dest_p).map_err(|e| e.to_string())?;
+            fs::copy(&src_p, &dest_p).map_err(|e| e.to_string())?;
         }
         Ok(())
     })();
@@ -90,13 +89,13 @@ pub fn deploy_toolkit(
 }
 
 pub fn remove_toolkit(project_path: &str, name: &str, source_path: Option<&str>) -> Value {
-    let dest_p = Path::new(project_path).join(name);
+    let dest_p = normalize_fs_path(project_path).join(name);
     let result: Result<(), String> = (|| {
         if let Some(src) = source_path.filter(|s| !s.is_empty()) {
-            let src_p = Path::new(src);
+            let src_p = normalize_fs_path(src);
             if src_p.exists() && src_p.is_dir() {
                 if dest_p.exists() {
-                    for entry in fs::read_dir(src_p).map_err(|e| e.to_string())? {
+                    for entry in fs::read_dir(&src_p).map_err(|e| e.to_string())? {
                         let entry = entry.map_err(|e| e.to_string())?;
                         let item_dest = dest_p.join(entry.file_name());
                         if item_dest.exists() {
