@@ -127,6 +127,15 @@ async function fetchTarget(key) {
     const link = path.join(dir, 'python', 'bin', 'python');
     if (!(await fs.lstat(link).catch(() => null))) await fs.symlink('python3', link);
   }
+  // Drop deprecated stdlib _crypt extension on Linux (links legacy libcrypt.so.1, breaks linuxdeploy on modern distros).
+  if (key.startsWith('linux-')) {
+    const dynload = path.join(dir, 'python', 'lib', 'python3.12', 'lib-dynload');
+    for (const file of await fs.readdir(dynload).catch(() => [])) {
+      if (file.startsWith('_crypt.') && file.endsWith('.so')) {
+        await fs.rm(path.join(dynload, file), { force: true });
+      }
+    }
+  }
   await fs.writeFile(marker, want);
   console.log(`${key}: done`);
 }

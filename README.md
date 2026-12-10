@@ -103,7 +103,7 @@ Outputs `.dmg` installers in `src-tauri/target/<target>/release/bundle/dmg/`.
 ##### Linux (x64)
 ```bash
 node scripts/fetch-runtimes.mjs linux-x64
-NO_STRIP=true npx tauri build --bundles appimage,deb,rpm -c src-tauri/tauri.runtimes.conf.json
+LD_LIBRARY_PATH="$PWD/runtimes/linux-x64/java/lib/server:$PWD/runtimes/linux-x64/java/lib" NO_STRIP=true npx tauri build --bundles appimage,deb,rpm -c src-tauri/tauri.runtimes.conf.json
 ```
 Outputs `.AppImage`, `.deb`, and `.rpm` packages in `src-tauri/target/release/bundle/`.
 
