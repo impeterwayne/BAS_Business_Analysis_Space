@@ -66,13 +66,13 @@ jobs:
             runtime_target: mac-arm64
             rust_target: aarch64-apple-darwin
             bundle_dir: src-tauri/target/aarch64-apple-darwin/release/bundle
-            tauri_args: '--target aarch64-apple-darwin --bundles dmg -c src-tauri/tauri.runtimes.conf.json'
+            tauri_args: '--target aarch64-apple-darwin --bundles app,dmg -c src-tauri/tauri.runtimes.conf.json'
           - name: macOS (x64)
             os: macos-latest
             runtime_target: mac-x64
             rust_target: x86_64-apple-darwin
             bundle_dir: src-tauri/target/x86_64-apple-darwin/release/bundle
-            tauri_args: '--target x86_64-apple-darwin --bundles dmg -c src-tauri/tauri.runtimes.conf.json'
+            tauri_args: '--target x86_64-apple-darwin --bundles app,dmg -c src-tauri/tauri.runtimes.conf.json'
           - name: Linux (x64)
             os: ubuntu-24.04
             runtime_target: linux-x64
