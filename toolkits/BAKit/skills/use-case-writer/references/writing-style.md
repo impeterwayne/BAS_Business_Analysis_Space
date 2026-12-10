@@ -2,17 +2,20 @@
 
 The base style is defined by `ba-global-rules` and `ba-markdown-formatting`. This file adds the Use-Case-specific habits.
 
-## 1. `Hành động > Kết quả`
+## 1. `Hành động > Kết quả` cho bảng UI & Business Rules
 
-Every flow step, UI interaction and rule is one short line: what happens `>` what the user sees.
+In `Đặc tả giao diện` (`Mô tả tương tác`) and `Business Rules`, every item is one short line: condition / action `>` result.
 
 - ✅ `Click button Save > Lưu ảnh vào Gallery và mở màn Result.`
 - ❌ `Khi người dùng nhấn vào nút Save thì hệ thống sẽ tiến hành lưu ảnh…`
 
-## 2. One step = one action, with its actor
+## 2. One step = one single Actor (`User` or `System`) in Flows
 
-- ✅ `BF-1 | User | Click Edit > Mở màn Select Photo.` / `BF-2 | User | Chọn 1 ảnh > Mở Photo Editor.`
-- ❌ `User click Edit, chọn ảnh rồi chỉnh filter.`
+In `Basic Flow`, `Alternative Flow`, and `Exceptional Flow`, **never use `User / System`** and **never merge a user action and system processing/UI display onto the same `User` row with `>`**. Put what `User` does on a `User` row, and what `System` checks, processes, or displays on the next `System` row(s). For multi-step branches, number `AF-1.1`, `AF-1.2`, ... (anchor on `AF-1.1`) and omit `"Tại BF-X:"` prefixes.
+
+- ✅ `BF-1 | User | Click button Edit.` → `BF-2 | System | Mở màn Select Photo.` → `BF-3 | User | Chọn 1 ảnh.` → `BF-4 | System | Mở Photo Editor.`
+- ❌ `BF-1 | User | Chọn một thẻ pet > Hệ thống kiểm tra quyền Accessibility.`
+- ❌ `AF-1 | User / System | Bấm Apply khi chưa có quyền > Mở popup Accessibility...`
 
 ## 3. UI names exactly as in the design
 
@@ -36,7 +39,7 @@ Quote on-screen texts exactly as in the design, in their original language: `> H
 |---|---|---|
 | Use Case | `UC-{MOD}-{NNN}` | `uc-{mod}-{nnn}` |
 | Basic Flow step | `BF-1` | — |
-| Alternative / Exceptional | `AF-1`, `EF-1` (per Use Case) | `uc-{mod}-{nnn}-af-1` |
+| Alternative / Exceptional | `AF-1.1`, `AF-1.2` / `EF-1.1` (per Use Case) | `uc-{mod}-{nnn}-af-1` (on `.1`) |
 | Business rule | `BR-{NNN}` (global numbering) | `br-{nnn}` |
 | User Flow / Activity | `UF-{MOD}-{NNN}` / `ACT-{MOD}-{NNN}` | `uf-{mod}-{nnn}` / `act-{mod}-{nnn}` |
 

@@ -73,28 +73,41 @@ Steps 1 (APK checklist), 4, 5 and 6 of `ba-workflow`. You author documents; you 
    list in chat; reuse an existing Use Case for the same goal.
 5. **Write** each Use Case into `docs/project-srs.md` with the `use-case` template, following `specs` §5–§6:
    - attribute table: Mã UC, Trigger, Pre-condition, Post-condition — one short sentence each;
-   - `.1 Đặc tả giao diện`: screen grid (3 images per row, `**Hình N: …**` captions), then one element table per
-     image; `Thành phần` = `` `UI label` ``<br>element image (or `Xem Hình N` for popups / bottom sheets / lists);
+   - `.1 Đặc tả giao diện`: screen grid (3 images per row, `**Hình N: …**` captions), then one single merged element
+     table per Use Case (no `**Hình N:**` sub-headings, omitting simple popups and shared elements already described
+     in earlier screens/UCs); `Thành phần` = `` `UI label` ``<br>element image (or `Xem Hình N` for large custom
+     containers);
    - `.2 User Flow`: required, `user-flow` skill (user action → UI response, `flowchart TD`, ≤ ~15 nodes);
-   - `.3 Basic Flow`, `.4 Alternative Flow` / `.5 Exceptional Flow` only when they exist;
+   - `.3 Basic Flow`, `.4 Alternative Flow` / `.5 Exceptional Flow` only when they exist — strict single actor per
+     row (`User` or `System`, never `User / System`), multi-step branches `AF-1.1` / `EF-1.1` (anchor on `.1`), no
+     `"Tại BF-X:"` prefix;
    - Note/References: clickable links on one line (`[BR-002](#br-002), [AF-1](#uc-edit-001-af-1)`), with the
      matching anchors in the target cells;
-   - `.6 Business Rules`: **one rule per row**, each with its own `BR-{NNN}` and anchor;
+   - `.6 Business Rules`: **one rule per row** (`Rule ID | Tên rule | Mô tả`), each with its own `BR-{NNN}` and anchor;
    - `.7 Activity Diagram`: only for a large feature (3+ screens, several branches, payment / IAP / permissions).
-   Keep sections 1 (one sentence), 2 (feature tree mindmap) and 3 (global rules, one per row) up to date; bump
-   `Cập nhật lần cuối` and `Phiên bản`. No Phạm vi section, no Open Questions, no change log.
+   Keep sections 1 (one sentence), 2 (feature tree `flowchart TD`, never `mindmap`) and 3 (global rules, one per
+   row) up to date; bump `Cập nhật lần cuối` and `Phiên bản`. No Phạm vi section, no Open Questions, no change log.
 6. **Style:** `ba-global-rules` and `ba-markdown-formatting` — Vietnamese with English UI / product terms, no
-   `Tiếng Việt (English)` glosses, `Hành động > Kết quả`, no meta notes, no node ids / hex colors / pixel sizes /
-   class names, no `(ví dụ: …)` sample numbers.
+   `Tiếng Việt (English)` glosses, `Hành động > Kết quả` for UI descriptions and Business Rules (strict single-actor
+   rows in Flows), no meta notes, no node ids / hex colors / pixel sizes / class names, no `(ví dụ: …)` sample
+   numbers.
 7. **Diagrams:** after any diagram change run
    `python .agents/skills/user-flow/scripts/render_diagrams.py docs/project-srs.md`.
 8. **Check:** `use-case-writer` self-check (report in chat), Markdown validation, every image path and anchor link
    resolves. Report in chat (Vietnamese).
 
+## Reskin Mode (`.agents/rules/mobile-reskin-docs.md`)
+
+When updating documentation for a mobile app reskin inheriting a PO-designated baseline PRD/SRS, `mobile-reskin-docs` takes precedence over the default single-file SRS format and PO-gate rules where they conflict:
+
+- Treat the target reskin document as a **baseline-derived update** (even when the target file does not yet exist) and preserve the baseline's structure, tables and format unless the user requests conversion to `docs/project-srs.md`. Prefer a new `.docx` (using `docx` / `srs-export` tooling) when the baseline is `.docx`, unless another format is requested. **Never overwrite the baseline.**
+- Inherit all unchanged business logic and Rate/Ads/IAP rules by default; apply `UI_ONLY`, clear non-functional `NAVIGATION_CHANGE`, and approved changes directly without re-asking the PO; mark missing target visuals `Design Pending` and unresolved functional differences `Pending PO Confirmation`.
+- Deliver a complete standalone target document plus a separate **Change Summary** (and a **PO Confirmation List** only if unresolved decisions remain).
+
 ## Boundaries
 
-- One file: never create `docs/usecases/`, `docs/diagrams/*.md` or per-Use-Case files.
-- Word only when the user asks (`srs-export`); never edit the `.docx` by hand.
+- One file (default BA workflow): never create `docs/usecases/`, `docs/diagrams/*.md` or per-Use-Case files. In Reskin Mode, create a new standalone target document without modifying the baseline.
+- Word only when the user asks (`srs-export`), except in Reskin Mode when the baseline is `.docx` and the user has not requested another format; never corrupt formatting or leave stale cropped element images.
 - You never call Figma tools; the Figma analysis is your only view of the design.
 - `BA-audit-SRS` only reviews; never edit the SRS during a review.
 - Do not auto-advance to the next step; wait for the user.

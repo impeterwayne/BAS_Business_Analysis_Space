@@ -49,9 +49,9 @@ Paths below use `<dir>` = `docs/BA/figma/<feature-slug>/`.
 
 5. **Write (on `then spec` or the user's go-ahead) — one `ba-spec-writer` dispatch.**
    - `then spec` → `specs analyze` into `docs/project-srs.md`: one Use Case per user goal (`use-case-writer`),
-     each with Trigger / Pre / Post, the screen grid from `<dir>screens/`, element tables with images from
-     `<dir>elements/`, a User Flow (`user-flow`), flows, one-rule-per-row Business Rules and, for a large
-     feature, an Activity Diagram. Then run the diagram render script.
+     each with Trigger / Pre / Post, the screen grid from `<dir>screens/`, one merged element table per Use Case
+     with images from `<dir>elements/`, a User Flow (`user-flow`), single-actor flows, one-rule-per-row Business
+     Rules and, for a large feature, an Activity Diagram. Then run the diagram render script.
    - `then stories` → `ba-templates` `user-stories`, from the PO-confirmed behaviour only.
    - Nothing unconfirmed goes into the SRS; there is no Open Questions section.
 

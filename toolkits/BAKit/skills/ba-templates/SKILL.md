@@ -55,11 +55,13 @@ workflows score and parse them section by section. Do not copy them elsewhere.
    - `<!-- SECTION: ... -->` blocks in `srs.md`, `use-case.md` and `fsd.md` are filtered by project type; keep only matching blocks
      and delete the comment markers.
    - For SRS (`srs.md`) and Use Cases (`use-case.md`): follow the `specs` skill §5–§6 exactly — one file
-     `docs/project-srs.md`; sections 1 Tổng quan (1 sentence), 2 Sơ đồ tính năng (mindmap), 3 Global Business
-     Rules (one rule per row); each Use Case with Trigger / Pre / Post, `.1` screen grid + element tables with
-     element images, `.2` User Flow, `.3` Basic Flow, `.4`/`.5` Alternative / Exceptional only when they exist,
-     `.6` Business Rules (one rule per row), `.7` Activity Diagram only for a large feature; Note/References as
-     clickable links on one line. No Phạm vi, no Open Questions, no change log.
+     `docs/project-srs.md`; sections 1 Tổng quan (1 sentence), 2 Sơ đồ tính năng (`flowchart TD` tree, never
+     `mindmap`), 3 Global Business Rules (one rule per row, `Rule ID | Tên rule | Mô tả`); each Use Case with
+     Trigger / Pre / Post, `.1` screen grid + one merged element table per Use Case with element images,
+     `.2` User Flow, `.3` Basic Flow (strict single actor per row), `.4`/`.5` Alternative / Exceptional only
+     when they exist (`AF-1.1` / `EF-1.1` sub-steps), `.6` Business Rules (one rule per row), `.7` Activity
+     Diagram only for a large feature; Note/References as clickable links on one line. No Phạm vi, no Open
+     Questions, no change log.
 4. **Language.** Write content in one consistent language per `ba-global-rules` (Vietnamese by default, or English when specified), keeping product, BA and technical terms (`tab`, `click`, `button`, `popup`, `bottom sheet`, `banner`, `scroll`, `swipe`, `user`, `app`, `flow`, `use case`, …) in English without bilingual headings or redundant parenthetical glosses.
 5. **Evidence.** Every requirement, rule or competitor claim cites its source: a document section, a
    screenshot path, a UI-tree file, or a `path:line` in decoded code. Label code-only facts

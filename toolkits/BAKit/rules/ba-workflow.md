@@ -20,6 +20,9 @@ and **no Use Case is written before the PO has answered the questions for its Fi
 | 5. Review | `ba-spec-writer` | `BA-audit-SRS` (quick by default), `BA-audit-QnA` (full mode only) | `/ba-review` |
 | 6. Word export (on request) | `ba-spec-writer` | `srs-export` | `/ba-export` |
 | Research (any time, conditional) | `ba-researcher` | `problem-solving`, `sequential-thinking`, `document-extraction` | — |
+| Reskin Mode (conditional) | `ba-lead` → `figma-analyst`, `ba-spec-writer`, selective `ba-brainstormer` / `code-scout` | `mobile-reskin-docs` rule, `figma-ba-analysis`, `specs`, `product-decision`, `BA-audit-SRS`, `docx` | `/ba-reskin` |
+
+> **Reskin Mode (`mobile-reskin-docs`):** When the user requests a mobile app reskin / UI refresh inheriting a PO-designated baseline PRD/SRS, `.agents/rules/mobile-reskin-docs.md` takes precedence over this workflow's discovery, PO-gate, specification-format and diagram-generation rules where they conflict (reuse baseline logic by default, update UI/assets from new Figma, ask PO only about unresolved meaningful differences, preserve baseline format unless conversion is requested, and never overwrite the baseline).
 
 ## Steps
 
@@ -57,9 +60,8 @@ at all goes through `brainstorm-features` first.
 
 One living file, `docs/project-srs.md`, overwritten on every update (no change log):
 
-1. Tổng quan sản phẩm (1 sentence) · 2. Sơ đồ tính năng (mindmap from the checklist) · 3. Global Business Rules
-2. One section per Use Case: Trigger / Pre / Post → `.1` Đặc tả giao diện (screen grid 3 per row + element tables
-   with element images) → `.2` User Flow (required) → `.3` Basic Flow → `.4` Alternative / `.5` Exceptional Flow
+1. Tổng quan sản phẩm (1 sentence) · 2. Sơ đồ tính năng (`flowchart TD` tree from the checklist, never `mindmap`) · 3. Global Business Rules
+2. One section per Use Case: Trigger / Pre / Post → `.1` Đặc tả giao diện (screen grid 3 per row + one merged element table per Use Case with element images, omitting simple popups and elements already described in earlier Use Cases) → `.2` User Flow (required) → `.3` Basic Flow → `.4` Alternative / `.5` Exceptional Flow
    (only when they exist) → `.6` Business Rules (one rule per row) → `.7` Activity Diagram (large features only).
 3. One Use Case = one user goal (several screens), never one per screen; one User Flow per Use Case (user action →
    UI response).

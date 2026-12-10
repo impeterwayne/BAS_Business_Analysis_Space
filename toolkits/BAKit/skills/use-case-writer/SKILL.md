@@ -31,7 +31,7 @@ Step 4: SELF-CHECK → references/self-check.md (14 items); fix failures
 
 ### Step 2 — Write
 
-Fill, in order: the attribute table (Mã UC, Trigger, Pre-condition, Post-condition — one short sentence each), `{N}.1 Đặc tả giao diện` (screen grid, then one element table per image), `{N}.3 Basic Flow`, `{N}.4 Alternative Flow` and `{N}.5 Exceptional Flow` only when they exist, `{N}.6 Business Rules`. Follow `references/writing-style.md`.
+Fill, in order: the attribute table (Mã UC, Trigger, Pre-condition, Post-condition — one short sentence each), `{N}.1 Đặc tả giao diện` (screen grid, then one single merged element table per Use Case with no `**Hình N:**` sub-headings, omitting simple popups and shared elements already described in earlier Use Cases), `{N}.3 Basic Flow`, `{N}.4 Alternative Flow` and `{N}.5 Exceptional Flow` only when they exist, `{N}.6 Business Rules`. Follow `references/writing-style.md`.
 
 ### Step 3 — Diagrams
 

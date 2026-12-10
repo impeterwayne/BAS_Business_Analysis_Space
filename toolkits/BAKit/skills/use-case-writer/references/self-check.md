@@ -29,15 +29,15 @@ Mark ✅ Đạt / ❌ Chưa đạt. Fix every ❌ from the available sources. If
 
 **K6. Screen grid** has every screen / state used by the Use Case, 3 per row, each with a "Hình N" caption, and every image path exists on disk.
 
-**K7. Element tables** list only interactive elements, use the exact UI label in backticks, carry the element image when one was exported (large containers say "Xem Hình N"), and do not repeat shared elements from earlier screens.
+**K7. Single merged element table per Use Case** (no `**Hình N:**` sub-headings above it) lists only new interactive elements, uses the exact UI label in backticks, carries the element image when exported (large custom containers say "Xem Hình N"), omits simple self-explanatory popups/dialogs (described in Flows), and does not repeat shared elements already described on earlier screens or earlier Use Cases (`Back`, `Gallery`, `Setting`, `Heart icon`, `Bottom Navigation`, `Color Picker`, etc.).
 
 ## D. Flows
 
-**K8. Basic Flow is numbered, one action per step, each step with its actor** (`User` / `System`), written as `Hành động > Kết quả`, from the Trigger to the Post-condition.
+**K8. Basic Flow is numbered, one action and one single actor per step** (`User` OR `System`, never `User / System`), separating every user action (`User` row, no `>` chaining into system behavior) from system checks/displays (`System` row), from the Trigger to the Post-condition.
 
 **K9. No if/else inside the Basic Flow.** Branches go to Alternative / Exceptional Flow, conditions to Business Rules.
 
-**K10. Every Alternative / Exceptional step states where it branches** (`Tại BF-2: …`) and how it ends (return step or end state). Error messages are quoted exactly from the design.
+**K10. Every Alternative / Exceptional step uses strict single-actor rows** (`User` or `System`, never `User / System`), sub-steps `AF-1.1`, `AF-1.2`, ... (anchor on `AF-1.1`), omits `"Tại BF-X:"` prefix, states the return step or end state, and quotes error messages/toasts verbatim from the design or PO confirmation.
 
 **K11. Common mobile failure cases are considered** when relevant (permission denied, no network, empty data, invalid input, Back with unsaved changes) — only documented when confirmed by the PO.
 

@@ -9,10 +9,11 @@ Applies the workspace Word rules (ba-markdown-formatting):
   - font Mulish 12pt everywhere; headings use native Word Heading 1/2/3 (bold, black) for the Navigation Pane;
   - fixed, proportional column widths (total 6.5"):
       Thuộc tính | Giá trị                      1.60 | 4.90
-      STT | Rule ID | Tên rule | Mô tả          0.55 | 0.85 | 1.65 | 3.45
+      Rule ID | Tên rule | Mô tả                0.90 | 1.80 | 3.80
       ID | Thành phần | Loại | Mô tả tương tác  0.45 | 1.55 | 1.05 | 3.45
-      Step | Actor | Action | Note/References  0.65 | 0.85 | 3.55 | 1.45
+      Step | Actor | Action | Note/References  0.65 | 0.85 | 4.00 | 1.00
       screen grid (3 images)                   2.17 | 2.17 | 2.16
+  - no repeated table headers across page breaks (`w:tblHeader` removed) and `w:cantSplit` on every row;
   - <br> inside cells becomes a real line break;
   - Mermaid diagrams become images; the mermaid.live link under each diagram is kept;
   - screenshots, element images and diagrams are embedded; internal links (#br-002 …) keep working.
@@ -44,9 +45,10 @@ FONT = "Mulish"
 BR_TOKEN = "\u2063BR\u2063"
 WIDTHS = {
     ("thuộc tính", "giá trị"): [1.60, 4.90],
+    ("rule id", "tên rule", "mô tả"): [0.90, 1.80, 3.80],
     ("stt", "rule id", "tên rule", "mô tả"): [0.55, 0.85, 1.65, 3.45],
     ("id", "thành phần", "loại", "mô tả tương tác"): [0.45, 1.55, 1.05, 3.45],
-    ("step", "actor", "action", "note/references"): [0.65, 0.85, 3.55, 1.45],
+    ("step", "actor", "action", "note/references"): [0.65, 0.85, 4.00, 1.00],
 }
 PAGE_WIDTH_IN = 6.5
 MAX_DIAGRAM_HEIGHT_IN = 8.0
@@ -186,6 +188,11 @@ def fix_table(table):
     for gc, w in zip(grid.findall(qn("w:gridCol")), widths):
         gc.set(qn("w:w"), str(int(w * 1440)))
     for row in table.rows:
+        trPr = row._tr.get_or_add_trPr()
+        for hdr in trPr.findall(qn("w:tblHeader")):
+            trPr.remove(hdr)
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
         for cell, w in zip(row.cells, widths):
             cell.width = Inches(w)
             if is_grid:

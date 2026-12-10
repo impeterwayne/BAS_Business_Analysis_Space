@@ -31,20 +31,19 @@ Delete every comment and placeholder in the output.
 | **Hình 1: {Tên màn hình / trạng thái}** | **Hình 2: {Tên màn hình / trạng thái}** | **Hình 3: {Tên màn hình / trạng thái}** |
 
 <!--
-2) One element table per image, titled with the same caption.
+2) One single merged element table per Use Case (NO per-image `**Hình N:**` sub-heading above the element table).
    Thành phần = the exact UI label in backticks, then <br>, then the element image exported from Figma
    (BA/figma/{feature}/elements/{screenNN}-{NN}-{slug}.png, height 32).
-   Large containers (popup, bottom sheet, dialog, whole list) get no element image: write "Xem Hình N" instead.
+   Omit element rows for simple self-explanatory popups/dialogs (describe popup buttons/actions in Flows).
+   Large containers needing UI detail (e.g. a complex customizer list) get no element image: write "Xem Hình N" instead.
    No element image available (design given only as screenshots) → label only.
-   Only interactive elements; never repeat a shared element already described on an earlier screen.
+   Only interactive elements; never repeat a shared element already described on an earlier screen or earlier Use Case (`Back`, `Gallery`, `Setting`, `Heart icon`, `Bottom Navigation`, `Color Picker`, etc.).
 -->
-
-**Hình 1: {Tên màn hình / trạng thái}**
 
 | ID | Thành phần | Loại | Mô tả tương tác |
 | :--- | :--- | :--- | :--- |
 | 1 | `{Nhãn UI}`<br><img src="BA/figma/{feature}/elements/{screenNN}-{NN}-{slug}.png" height="32"> | {Button / Icon button / Toggle / Text field…} | {Hành động của user} > {Phản hồi trên UI}. |
-| 2 | `{Bottom sheet …}`<br>Xem Hình {N} | Bottom sheet | {Hành động} > {Phản hồi}. |
+| 2 | `{Container …}`<br>Xem Hình {N} | {Component} | {Hành động} > {Phản hồi}. |
 
 ### {N}.2 User Flow
 
@@ -63,36 +62,38 @@ flowchart TD
 
 ### {N}.3 Basic Flow
 
-<!-- Note/References: links on ONE line, comma-separated: [BR-002](#br-002), [AF-1](#uc-{mod}-{nnn}-af-1). Leave empty when nothing to reference. -->
+<!-- One step = one single Actor (`User` OR `System`, never `User / System`). Never merge user action and system response into one `User` row. Note/References: links on ONE line, comma-separated: [BR-002](#br-002), [AF-1](#uc-{mod}-{nnn}-af-1). Leave empty when nothing to reference. -->
 
 | Step | Actor | Action | Note/References |
 | :--- | :--- | :--- | :--- |
-| `BF-1` | User | {Hành động của user} > {Kết quả}. | |
-| `BF-2` | System | {Hệ thống xử lý} > {Hiển thị kết quả}. | [BR-002](#br-002), [AF-1](#uc-{mod}-{nnn}-af-1), [EF-1](#uc-{mod}-{nnn}-ef-1) |
+| `BF-1` | User | {Hành động của user trên UI}. | [AF-1](#uc-{mod}-{nnn}-af-1) |
+| `BF-2` | System | {Hệ thống kiểm tra điều kiện, xử lý dữ liệu và hiển thị màn hình / kết quả}. | [BR-002](#br-002), [EF-1](#uc-{mod}-{nnn}-ef-1) |
 
 ### {N}.4 Alternative Flow
 
-<!-- Only when it really exists in the design / decisions; otherwise delete the whole sub-section and renumber nothing. -->
+<!-- Only when it really exists in the design / decisions; otherwise delete the whole sub-section and renumber nothing. Number multi-step branches `AF-1.1`, `AF-1.2`, ... with the anchor on `AF-1.1`. Omit "Tại BF-X:" prefix. -->
 
 | Step | Actor | Action | Note/References |
 | :--- | :--- | :--- | :--- |
-| <a id="uc-{mod}-{nnn}-af-1"></a>`AF-1` | User / System | Tại `BF-2`: {Hành động rẽ nhánh} > {Kết quả và bước quay lại}. | [BR-003](#br-003) |
+| <a id="uc-{mod}-{nnn}-af-1"></a>`AF-1.1` | User | {Hành động rẽ nhánh của user}. | |
+| `AF-1.2` | System | {Hệ thống xử lý và hiển thị kết quả hoặc điều hướng quay lại}. | [BR-003](#br-003) |
 
 ### {N}.5 Exceptional Flow
 
-<!-- Only when it really exists; otherwise delete the sub-section. -->
+<!-- Only when it really exists; otherwise delete the sub-section. Separate `User` trigger and `System` error handling when both appear. -->
 
 | Step | Actor | Action | Note/References |
 | :--- | :--- | :--- | :--- |
-| <a id="uc-{mod}-{nnn}-ef-1"></a>`EF-1` | System | Tại `BF-2`: {Điều kiện lỗi} > Hiển thị error state (*"{Nội dung lỗi}"*). | [BR-002](#br-002) |
+| <a id="uc-{mod}-{nnn}-ef-1"></a>`EF-1.1` | User | {Hành động nhập / thao tác không hợp lệ của user}. | |
+| `EF-1.2` | System | {Điều kiện lỗi} > Hiển thị error state (*"{Nội dung lỗi}"*). | [BR-002](#br-002) |
 
 ### {N}.6 Business Rules
 
 <!-- Use Case specific data rules only (validation, min/max, default values, formulas, sorting). ONE rule per row; never stack rules with <br>. No UI clicks or navigation already written in {N}.1–{N}.5. -->
 
-| STT | Rule ID | Tên rule | Mô tả |
-| :--- | :--- | :--- | :--- |
-| 1 | <a id="br-{nnn}"></a>`BR-{NNN}` | {Tên rule} | {Điều kiện / Ràng buộc} > {Kết quả}. |
+| Rule ID | Tên rule | Mô tả |
+| :--- | :--- | :--- |
+| <a id="br-{nnn}"></a>`BR-{NNN}` | {Tên rule} | {Điều kiện / Ràng buộc} > {Kết quả}. |
 
 ### {N}.7 Activity Diagram
 

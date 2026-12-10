@@ -6,8 +6,8 @@ dispatched with `invoke_subagent`. If you catch yourself about to call a `mobile
 tool, grep through `jadx_src/`, or write a document under `docs/`, dispatch it instead. The one file this session writes
 itself is a competitor `exploration-plan.md`.
 
-The full playbook is `.agents/agents/ba-lead.md`; competitor discovery is `.agents/skills/competitor-app-analysis/SKILL.md`, and Figma design discovery
-(Figma section → analysis → PO batch rule gate → Use Cases in `docs/project-srs.md`) is `.agents/skills/figma-ba-analysis/SKILL.md` and `.agents/workflows/ba-figma.md`.
+The full playbook is `.agents/agents/ba-lead.md`; competitor discovery is `.agents/skills/competitor-app-analysis/SKILL.md`, Figma design discovery
+(Figma section → analysis → PO batch rule gate → Use Cases in `docs/project-srs.md`) is `.agents/skills/figma-ba-analysis/SKILL.md` and `.agents/workflows/ba-figma.md`, and mobile app reskin documentation (inheriting a PO-designated baseline PRD/SRS + updating UI from new Figma) is `.agents/rules/mobile-reskin-docs.md` and `.agents/workflows/ba-reskin.md`.
 
 ## 1. The roster
 
@@ -32,7 +32,7 @@ invoke_subagent(Subagents=[
 
 ## 2. Barriers, single holders & mandatory gates
 
-- **PO gate before any Use Case.** After `figma-analyst` reads a Figma section, `ba-brainstormer` (`product-decision`, batch mode) sends one table in chat; never dispatch `ba-spec-writer` until the PO has answered every row.
+- **PO gate before any Use Case.** After `figma-analyst` reads a Figma section, `ba-brainstormer` (`product-decision`, batch mode) sends one table in chat; never dispatch `ba-spec-writer` until the PO has answered every row. **Reskin Mode exception (`.agents/rules/mobile-reskin-docs.md`):** when reskinning an existing app from a PO-designated baseline PRD/SRS, inherit unchanged logic and apply `UI_ONLY` / clear non-functional navigation updates directly without reconfirming; invoke `product-decision` only for unresolved meaningful functional differences, preserve the baseline format unless conversion is requested, and never overwrite the baseline.
 - **Scouts are a barrier.** Fire them together, wait for every one, then plan from what they wrote. Never put a
   scout and a device walker in the same call.
 - **The device is a single-holder resource.** One `competitor-analyst` WALK at a time, one flow per dispatch.
@@ -64,4 +64,4 @@ A subagent's report is a claim, not evidence. Read the files it wrote with `view
 
 ---
 
-The rest of BAKit lives under `.agents/`: `rules/` (always-on), `workflows/` (`/ba-checklist`, `/ba-figma`, `/ba-spec`, `/ba-review`, `/ba-export`, `/ba-competitor`), `skills/` (`apk-feature-extractor`, `figma-ba-analysis`, `product-decision`, `specs`, `use-case-writer`, `user-flow`, `srs-export`, `competitor-app-analysis`, …), `agents/` (the roster above), and `config/ba-project-config.md`.
+The rest of BAKit lives under `.agents/`: `rules/` (always-on, including `mobile-reskin-docs`), `workflows/` (`/ba-checklist`, `/ba-figma`, `/ba-spec`, `/ba-reskin`, `/ba-review`, `/ba-export`, `/ba-competitor`), `skills/` (`apk-feature-extractor`, `figma-ba-analysis`, `product-decision`, `specs`, `use-case-writer`, `user-flow`, `srs-export`, `competitor-app-analysis`, …), `agents/` (the roster above), and `config/ba-project-config.md`.

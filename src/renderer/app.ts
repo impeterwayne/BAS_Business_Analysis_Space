@@ -4012,7 +4012,7 @@ const BAKIT_COMPONENTS = [
       // The project config is filled in per project: never overwrite it, never delete it.
       { name: '.agents/config', source: 'config', pattern: '.agents/config/', preserveExisting: true, keepOnRemove: true }
     ],
-    description: 'Always-on BA rules (6-step PO workflow, Vietnamese deliverables, naming, device safety, Figma routing, markdown formatting), slash workflows (/ba-checklist, /ba-figma, /ba-spec, /ba-review, /ba-export, /ba-competitor), and project config (.agents/config/ba-project-config.md).'
+    description: 'Always-on BA rules (6-step PO workflow, mobile reskin documentation, Vietnamese deliverables, naming, device safety, Figma routing, markdown formatting), slash workflows (/ba-checklist, /ba-figma, /ba-spec, /ba-reskin, /ba-review, /ba-export, /ba-competitor), and project config (.agents/config/ba-project-config.md).'
   },
   {
     id: 'bakit_agents_md',

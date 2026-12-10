@@ -59,11 +59,11 @@ Never create per-Use-Case files (`docs/usecases/`) or per-diagram Markdown files
 ```
 # Tài liệu Đặc tả Yêu cầu Phần mềm: {Tên dự án}   + attribute table
 ## 1. Tổng quan sản phẩm        exactly 1 sentence
-## 2. Sơ đồ tính năng           Mermaid mindmap: app → group → feature → sub-feature, from Home, in-scope only
+## 2. Sơ đồ tính năng           Mermaid `flowchart TD` feature tree (never `mindmap`): app → group → feature → sub-feature, from Home, in-scope only
 ## 3. Global Business Rules     app-wide rules, one rule per row
 ## 4. Use Case: {Tên}           repeated 5, 6, 7… — block from use-case.md:
       attribute table: Mã UC | Trigger | Pre-condition | Post-condition (one short sentence each)
-      4.1 Đặc tả giao diện      screen grid (3 per row, captions) + one element table per image
+      4.1 Đặc tả giao diện      screen grid (3 per row, captions) + one merged element table per Use Case
       4.2 User Flow             required, user action → UI response (user-flow skill)
       4.3 Basic Flow
       4.4 Alternative Flow      only when it exists
@@ -79,14 +79,14 @@ There is **no** Phạm vi section, **no** app-wide User Flow section, **no** Ope
 Language, terminology and the general style come from `ba-global-rules`; table and Word formatting from `ba-markdown-formatting`. On top of them:
 
 1. **Section 1:** exactly one sentence on what the app does.
-2. **Section 2 — feature tree:** a `mindmap` built from the in-scope Feature Checklist rows, from Home onward (no Splash / Language / Onboarding). Not a flow: no actions, no arrows. More than ~40 leaves → one tree per group.
+2. **Section 2 — feature tree:** a vertical `flowchart TD` tree (never `mindmap`) built from the in-scope Feature Checklist rows, from Home onward (no Splash / Language / Onboarding). Not a user flow: no action labels on edges. More than ~40 leaves → one tree per group.
 3. **Trigger / Pre-condition / Post-condition:** one short, verifiable sentence each, in the attribute table at the top of the Use Case.
 4. **UI specification:**
    - **Screen grid first:** a table with 3 images per row (`<img src="…" width="200">`), the caption row under it (`**Hình N: {Tên màn hình / trạng thái}**`). More screens → another grid table. Each designed state worth showing (popup, bottom sheet, error state) is its own image.
-   - **Then one element table per image**, preceded by the same `**Hình N: …**` caption: `ID | Thành phần | Loại | Mô tả tương tác`.
-   - **Thành phần** = the exact UI label in backticks, `<br>`, then the element image exported from Figma (`<img src="BA/figma/{feature}/elements/…png" height="32">`). Large containers (popup, bottom sheet, dialog, a whole list) get `Xem Hình N` instead of an image. No element image when the design came only as screenshots.
-   - Only interactive elements; never repeat a shared element already described on an earlier screen; omit obvious keyboard / OS behaviour; a multi-step button gets one concise line.
-5. **Flows:** `Step | Actor | Action | Note/References`; `BF-1…`, `AF-1…`, `EF-1…`; `Hành động > Kết quả`; Alternative / Exceptional only when they exist (otherwise delete the sub-section, never write "Không có").
+   - **Then one single merged element table per Use Case** (NO `**Hình N: …**` sub-headings above the element table): `ID | Thành phần | Loại | Mô tả tương tác`.
+   - **Thành phần** = the exact UI label in backticks, `<br>`, then the element image exported from Figma (`<img src="BA/figma/{feature}/elements/…png" height="32">`). Large containers needing UI detail get `Xem Hình N` instead of an image; simple self-explanatory popups/dialogs are omitted from the element table and described in Flows instead. No element image when the design came only as screenshots.
+   - Only interactive elements; never repeat a shared element already described on an earlier screen or earlier Use Case (`Back`, `Gallery`, `Setting`, `Heart icon`, `Bottom Navigation`, `Color Picker`, etc.); omit obvious keyboard / OS behaviour; a multi-step button gets one concise line.
+5. **Flows:** `Step | Actor | Action | Note/References`; `BF-1…`, multi-step branches `AF-1.1`, `AF-1.2`, … / `EF-1.1`, `EF-1.2` (anchor on `.1`, omit `"Tại BF-X:"`); strict **one Actor per row (`User` OR `System`, never `User / System`, never merging `User action > System response` onto a `User` row)**; Alternative / Exceptional only when they exist (otherwise delete the sub-section, never write "Không có").
 6. **Note/References = clickable links on one line, comma-separated:** `[BR-002](#br-002), [AF-1](#uc-edit-001-af-1)`. Every target carries its anchor: `<a id="br-002"></a>` in the Rule ID cell, `<a id="uc-edit-001-af-1"></a>` in the AF/EF Step cell, `<a id="uc-edit-001"></a>` above the Use Case heading.
 7. **Business Rules — one rule per row.** One condition `>` one result per row, each with its own `BR-{NNN}` (global numbering). Never stack several rules in one cell with `<br>`. Related rules get similar names (`Độ dài Your Name`, `Ký tự hợp lệ Your Name`). Global rules (section 3) only for app-wide / cross-Use-Case rules; Use Case rules only for that Use Case's data rules (validation, min/max, defaults, formulas, sorting) — never UI clicks or navigation already written above.
 8. **No meta notes,** no design-diff commentary, no Figma node ids, hex colors, pixel sizes, class / API names, or `(ví dụ: …)` sample numbers.
@@ -96,7 +96,7 @@ Language, terminology and the general style come from `ba-global-rules`; table a
 
 | Diagram | Where | When |
 | :--- | :--- | :--- |
-| Feature tree (`mindmap`) | Section 2, anchor `feature-map` | Always |
+| Feature tree (`flowchart TD`, never `mindmap`) | Section 2, anchor `feature-map` | Always |
 | User Flow (`flowchart TD`) | `{N}.2` of every Use Case, anchor `uf-{mod}-{nnn}` | **Always**, one per Use Case — skill `user-flow` |
 | Activity Diagram (`flowchart TD`) | `{N}.7`, anchor `act-{mod}-{nnn}` | **Only for a large feature:** 3+ screens, or several conditional branches, or payment / IAP / subscription / permissions |
 | Sequence Diagram | inside the Use Case | Only for confirmed complex interactions with backend / SDK / third parties; never invent participants |
@@ -129,3 +129,7 @@ It renders `docs/BA/diagrams/*.svg|png` and writes the `[Xem ảnh lớn](…) �
 ## 10. Legacy FSD
 
 `fsd` (`docs/project-fsd.md`) is kept only when the user asks for it or an FSD already exists. It follows the same gate and source rules.
+
+## 11. Reskin Mode (`mobile-reskin-docs`)
+
+When the user requests a mobile app reskin / UI refresh inheriting a PO-designated baseline PRD/SRS, `.agents/rules/mobile-reskin-docs.md` takes precedence over §3–§7 where they conflict: treat the new target reskin document as a **baseline-derived update** (even if the target output file does not yet exist), preserve the baseline's structure and format (prefer a new `.docx` when the baseline is `.docx`) unless conversion is requested, never overwrite the baseline, inherit unchanged logic by default, and invoke `product-decision` only for unresolved meaningful functional differences.

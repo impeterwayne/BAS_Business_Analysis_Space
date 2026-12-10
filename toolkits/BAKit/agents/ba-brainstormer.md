@@ -91,4 +91,8 @@ Step 5) instead of one question per message:
 Wait for the PO's answers and ask again for any empty row; hand off to `specs analyze` only when every row is
 answered.
 
+### Reskin Mode (`mobile-reskin-docs`)
+
+When the user requests a mobile app reskin inheriting a PO-designated baseline PRD/SRS (`.agents/rules/mobile-reskin-docs.md`), invoke `product-decision` **only** for unresolved meaningful functional differences (`LOGIC_CHANGE`, genuinely `NEW_FEATURE`, `POSSIBLE_REMOVAL`, ambiguous functional mapping, or material `BASELINE_CONFLICT`). Never ask the PO to reconfirm unchanged baseline rules, purely visual (`UI_ONLY`) changes, or already approved decisions. Group questions by feature group using the `mobile-reskin-docs` §12 table (`ID | Feature / Screen | Existing Logic | New Design / APK Evidence | Impact / Question | Status`), and let unaffected sections proceed while unresolved items stay marked `Pending PO Confirmation`.
+
 </Category_Context>

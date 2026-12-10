@@ -26,7 +26,7 @@ Rules: ba-global-rules, ba-markdown-formatting. No Phạm vi section, no Open Qu
 ## 2. Sơ đồ tính năng
 
 <!--
-Simple tree of the features the app will have, from Home onward, built from the Feature Checklist (in-scope rows only):
+Simple vertical feature tree (`flowchart TD`, NEVER `mindmap` for Markdown viewer compatibility) of the features the app will have, from Home onward, built from the Feature Checklist (in-scope rows only):
 app → Group of feature → Tính năng → Tính năng nhỏ. Not a user flow: no arrows, no actions, no screens order.
 Keep labels short (English UI names). More than ~40 leaves → one tree per group.
 -->
@@ -34,23 +34,23 @@ Keep labels short (English UI names). More than ~40 leaves → one tree per grou
 <a id="feature-map"></a>
 
 ```mermaid
-mindmap
-  root(({Tên app}))
-    {Group of feature 1}
-      {Tính năng}
-        {Tính năng nhỏ}
-    {Group of feature 2}
-      {Tính năng}
+flowchart TD
+    ROOT(["{Tên app}"])
+    ROOT --> M1["{Group of feature 1}"]
+    ROOT --> M2["{Group of feature 2}"]
+    M1 --> F1["{Tính năng}"]
+    F1 --> SF1["{Tính năng nhỏ}"]
+    M2 --> F2["{Tính năng}"]
 ```
 
 ## 3. Global Business Rules
 
 <!-- Only rules that apply to the whole app or several Use Cases. ONE rule per row (one condition > one result); never stack several rules in one cell with <br>. Each Rule ID cell starts with its anchor so other tables can link to it. -->
 
-| STT | Rule ID | Tên rule | Mô tả |
-| :--- | :--- | :--- | :--- |
-| 1 | <a id="br-001"></a>`BR-001` | {Tên rule chung} | {Điều kiện / Hành động} > {Kết quả}. |
-| 2 | <a id="br-002"></a>`BR-002` | {Tên rule chung} | {Điều kiện / Hành động} > {Kết quả}. |
+| Rule ID | Tên rule | Mô tả |
+| :--- | :--- | :--- |
+| <a id="br-001"></a>`BR-001` | {Tên rule chung} | {Điều kiện / Hành động} > {Kết quả}. |
+| <a id="br-002"></a>`BR-002` | {Tên rule chung} | {Điều kiện / Hành động} > {Kết quả}. |
 
 ## 4. Use Case: {Tên Use Case}
 

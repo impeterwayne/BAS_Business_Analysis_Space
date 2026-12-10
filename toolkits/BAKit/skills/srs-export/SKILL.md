@@ -30,7 +30,8 @@ Options: `-o path.docx`; `--reference-doc company.docx` to use a company Word te
 | :--- | :--- |
 | Font Mulish 12pt everywhere | reference styles + every run |
 | Native Heading 1/2/3, bold, black | pandoc heading styles from the reference doc |
-| Fixed proportional column widths (6.5") | by table header: Thuộc tính/Giá trị · STT/Rule ID/Tên rule/Mô tả · ID/Thành phần/Loại/Mô tả tương tác · Step/Actor/Action/Note/References · screen grid 3 × 2.17" |
+| Fixed proportional column widths (6.5") | by table header: Thuộc tính/Giá trị · Rule ID/Tên rule/Mô tả · ID/Thành phần/Loại/Mô tả tương tác · Step/Actor/Action/Note/References · screen grid 3 × 2.17" |
+| Table page breaks | `w:tblHeader` removed (no repeated table headers across pages); `w:cantSplit` added on every row |
 | `<br>` in cells → real line break | post-processing |
 | Screens, element images, diagrams embedded | `<img>` and Mermaid converted to embedded pictures |
 | Clickable references (`#br-002`, `#uc-…-af-1`) | anchors become Word bookmarks |

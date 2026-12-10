@@ -51,6 +51,8 @@ chained:
 
 P1/P2 findings never block. Full mode follows everything below unchanged.
 
+> **Reskin Mode (`.agents/rules/mobile-reskin-docs.md`):** When auditing a reskin target document derived from a PO-designated baseline PRD/SRS, review inherited logic preservation, screen & element mapping, UI & copy accuracy, navigation updates, missing features, unapproved functional changes, stale full-screen or cropped element images, pending PO decisions (`Pending PO Confirmation` / `Design Pending`), and baseline consistency. **Do not penalize a baseline-format PRD simply for not using the new SRS template.** Apply normal readiness and audit/re-audit gates before declaring `Ready for Handoff`.
+
 ## Scope and Routing
 
 1. **Platform.** Mobile App or Web/Report — from the user's request, `/ba-review` argument, or
